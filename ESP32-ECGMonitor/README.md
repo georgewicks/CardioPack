@@ -48,6 +48,12 @@ The following is a very rough sketch of the ECG system. NOTE: the drawing reflec
 
 # Additional Documentation
 
+* [Documentation index](./index.md) - project-wide starting point
+* [Quick Reference](./QUICK-REFERENCE.md) - I2C pins, addresses, pull-ups, SPI
+  pins, and troubleshooting checks
+* [Test Session Walkthrough](./docs/TEST-WALKTHROUGH.md) - repeatable bring-up
+  and recording checklist
+
 # Component cost estimations
 See: COST-ESTIMATES.md
 

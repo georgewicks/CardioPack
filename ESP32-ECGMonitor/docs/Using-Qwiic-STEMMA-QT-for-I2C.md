@@ -68,9 +68,11 @@ The ESP32-S3 side: SDA = GPIO4, SCL = GPIO5 (see `main/include/common.h`).
 ## Bus topology and pull-ups
 - Use a **4-port Qwiic hub** (star topology) or short daisy-chains.
 - Keep total cable length **under ~1 m**.
-- Most breakouts already have **10 kΩ** pull-ups on SDA/SCL. Two or three in
-  parallel gives ~3–5 kΩ, which is fine. If you hang many devices on the bus,
-  use one **4.7 kΩ** pair at the hub and leave the onboard ones.
+- Most breakouts already have **10 kΩ** pull-ups on SDA/SCL. These are in
+  parallel with an external **4.7 kΩ** pair at the hub, producing a stronger
+  effective pull-up. The monitor's default target is one 4.7 kΩ pair on each
+  line, with each breakout's existing resistors left in place unless the board
+  permits removal.
 
 ## Verify it
 Flash the firmware and watch the **I2C scanner** in the boot log — every

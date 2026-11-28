@@ -59,9 +59,9 @@
 
 // NEW defines for SPI as per rec from ESP Docs AI 
 #define PIN_NUM_MISO 15
+#define PIN_NUM_CS   16
 #define PIN_NUM_MOSI 17
 #define PIN_NUM_CLK  18
-#define PIN_NUM_CS   16
 
 
 #define GPIO_SDMMC_CLK          GPIO_NUM_39

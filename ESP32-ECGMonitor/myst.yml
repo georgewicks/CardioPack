@@ -5,12 +5,20 @@ project:
   title: "ESP32-ECGMonitor Lab Guide"
   # description:
   toc:
-    - file: README.md
-    - file: ECG_DSP.md
+    - file: index.md
       children:
-        - file: BasicsOfDSP.md
-    - file: I2C-Theprincipleway.md
-    - file: simplePhenolicPCB.md
+        - file: QUICK-REFERENCE.md
+        - file: README.md
+        - file: docs/TEST-WALKTHROUGH.md
+        - file: ECG_DSP.md
+          children:
+            - file: BasicsOfDSP.md
+        - file: I2C-Theprincipleway.md
+        - file: docs/Using-Qwiic-STEMMA-QT-for-I2C.md
+        - file: docs/UNIPOLAR-12-LEAD.md
+        - file: docs/Power-Supply-Noise-Guide.md
+        - file: docs/LOGIC-ANALYZER.md
+        - file: simplePhenolicPCB.md
   # keywords: []
   # authors: []
   github: https://github.com/georgewicks/ESP32_ECGMonitor

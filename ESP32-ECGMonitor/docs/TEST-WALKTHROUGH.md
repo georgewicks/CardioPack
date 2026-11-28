@@ -9,7 +9,7 @@ reads the serial log and reports the same gates.
 
 | Function | Pins / address |
 |---|---|
-| I²C bus | SDA = GPIO4, SCL = GPIO5 (10 kΩ pull-ups to 3.3 V) |
+| I²C bus | SDA = GPIO4, SCL = GPIO5 (4.7 kΩ pull-ups to 3.3 V; account for onboard 10 kΩ pull-ups) |
 | SD card (SPI) | MOSI = 17, MISO = 15, CLK = 18, CS = 16 (10 kΩ pull-ups on MISO/MOSI/CS) |
 | ADS1115 #1 | I²C `0x48` (ADDR → GND) |
 | ADS1115 #2 | I²C `0x49` (ADDR → VDD) |
@@ -23,7 +23,9 @@ reads the serial log and reports the same gates.
 ## 1. Pre-flight (connections)
 
 - [ ] **Power**: battery pack or USB applied; every module shares one common GND.
-- [ ] **I²C**: all devices wired to SDA/SCL; 10 kΩ pull-ups on SDA and SCL.
+- [ ] **I²C**: all devices wired to SDA/SCL; 4.7 kΩ pull-ups on SDA and SCL at
+      the central/hub connection. Do not add another pair if the breakouts already
+      provide equivalent pull-ups.
 - [ ] **SD SPI**: four signal wires + pull-ups in place; card seated, FAT32.
 - [ ] **ADS1115**: both boards on the bus at 0x48 / 0x49.
 - [ ] **ALERT/RDY**: chip #2 ALRT → GPIO7. (Chip #0 is currently in polling mode —
