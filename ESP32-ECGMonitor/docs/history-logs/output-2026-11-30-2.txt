@@ -1,0 +1,122 @@
+'/home/gwicks/.espressif/tools/python/v6.0.2/venv/bin/python3' '/home/gwicks/.espressif/v6.0.2/esp-idf/tools/idf_monitor.py' -p /dev/ttyUSB0 -b 115200 --toolchain-prefix xtensa-esp32s3-elf- --make ''/home/gwicks/.espressif/tools/python/v6.0.2/venv/bin/python3' '/home/gwicks/.espressif/v6.0.2/esp-idf/tools/idf.py'' --target esp32s3 '/home/gwicks/CardioPack/ESP32-ECGMonitor/build/ESP32-ECGMonitor.elf'
+gwicks@gwicks-G465:~/CardioPack/ESP32-ECGMonitor$ export IDF_PATH='/home/gwicks/.espressif/v6.0.2/esp-idf'
+gwicks@gwicks-G465:~/CardioPack/ESP32-ECGMonitor$ '/home/gwicks/.espressif/tools/python/v6.0.2/venv/bin/python3' '/home/gwicks/.espressif/v6.0.2/esp-idf/tools/idf_monitor.py' -p /dev/ttyUSB0 -b 115200 --toolchain-prefix xtensa-esp32s3-elf- --make ''/home/gwicks/.espressif/tools/python/v6.0.2/venv/bin/python3' '/home/gwicks/.espressif/v6.0.2/esp-idf/tools/idf.py'' --target esp32s3 '/home/gwicks/CardioPack/ESP32-ECGMonitor/build/ESP32-ECGMonitor.elf'
+--- esp-idf-monitor 1.9.0 on /dev/ttyUSB0 115200
+--- Quit: Ctrl+] | Menu: Ctrl+T | Help: Ctrl+T followed by Ctrl+H
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x14f0
+load:0x403c8700,len:0xda0
+load:0x403cb700,len:0x2f54
+entry 0x403c8908
+I (24) boot: ESP-IDF v6.0.2 2nd stage bootloader
+I (25) boot: compile time Nov 30 2026 09:49:25
+I (25) boot: Multicore bootloader
+I (25) boot: chip revision: v0.2
+I (28) boot: efuse block revision: v1.3
+I (31) boot.esp32s3: Boot SPI Speed : 80MHz
+I (35) boot.esp32s3: SPI Mode       : DIO
+I (39) boot.esp32s3: SPI Flash Size : 2MB
+I (43) boot: Enabling RNG early entropy source...
+I (47) boot: Partition Table:
+I (50) boot: ## Label            Usage          Type ST Offset   Length
+I (56) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (63) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (69) boot:  2 factory          factory app      00 00 00010000 00100000
+I (76) boot: End of partition table
+I (79) esp_image: segment 0: paddr=00010020 vaddr=3c0b0020 size=25734h (153396) map
+I (114) esp_image: segment 1: paddr=0003575c vaddr=3fc9b300 size=05270h ( 21104) load
+I (119) esp_image: segment 2: paddr=0003a9d4 vaddr=40374000 size=05644h ( 22084) load
+I (125) esp_image: segment 3: paddr=00040020 vaddr=42000020 size=aa6ech (698092) map
+I (253) esp_image: segment 4: paddr=000ea714 vaddr=40379644 size=11c20h ( 72736) load
+I (270) esp_image: segment 5: paddr=000fc33c vaddr=50000000 size=00024h (    36) load
+I (280) boot: Loaded app from partition at offset 0x10000
+I (280) boot: Disabling RNG early entropy source...
+I (290) cpu_start: Multicore app
+I (299) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (300) cpu_start: Pro cpu start user code
+I (300) cpu_start: cpu freq: 160000000 Hz
+I (301) app_init: Application information:
+I (305) app_init: Project name:     ESP32-ECGMonitor
+I (310) app_init: App version:      6497e01-dirty
+I (314) app_init: Compile time:     Nov 30 2026 10:05:24
+I (319) app_init: ELF file SHA256:  f7b5abace...
+I (323) app_init: ESP-IDF:          v6.0.2
+I (327) efuse_init: Min chip rev:     v0.0
+I (331) efuse_init: Max chip rev:     v0.99 
+I (335) efuse_init: Chip rev:         v0.2
+I (339) heap_init: Initializing. RAM available for dynamic allocation:
+I (345) heap_init: At 3FCA9700 len 00040010 (256 KiB): RAM
+I (350) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (355) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (361) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (367) spi_flash: detected chip: generic
+I (370) spi_flash: flash io: dio
+W (373) spi_flash: Detected size(16384k) larger than the size in the binary image header(2048k). Using the size in the binary image header.
+I (386) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (391) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (398) main_task: Started on CPU0
+I (418) main_task: Calling app_main()
+I (418) main-ECGMon: app_main: starting
+
+Press 'd' within 2000 ms for the hardware DebugCLI...
+I (2418) main-ECGMon: do_chip_info started
+This is esp32s3 chip with 2 CPU core(s), WiFi/BLE, silicon revision v0.2, 2MB external flash
+Minimum free heap size: 302924 bytes
+I (2428) I2C_Handling: InitI2C: starting
+I (2928) I2C_Handling: ./main/I2C_Handling.c: called
+I (2928) I2C_Handling: &bus_handle = 0x3fca1c38
+I (2928) I2C_Handling: ads1115_handle = 0x3fcea944
+I (2928) I2C_Handling: ads1115_b_handle = 0x3fcea978
+I (2938) I2C_Handling: gpio_exp_handle = 0x3fcea9ac
+I (3938) I2C_Handling: Starting I2C scanner on bus 0...
+I (4938) I2C_Handling: 
+     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
+00: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+30: -- -- -- -- -- -- -- -- -- -- -- -- 3c -- -- -- 
+40: -- -- -- -- -- -- -- -- 48 -- -- -- -- -- -- -- 
+50: -- -- -- -- -- -- -- 57 -- -- -- -- -- -- -- -- 
+60: -- -- -- -- -- -- -- -- 68 -- -- -- -- -- -- -- 
+70: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+E (7068) lcd_panel.io.i2c: panel_io_i2c_tx_buffer(193): i2c transaction failed
+E (7068) lcd_panel.ssd1306: panel_ssd1306_draw_bitmap(196): io tx param SSD1306_CMD_SET_COLUMN_RANGE failed
+W (7078) oled_display: OLED frame update failed: ESP_ERR_INVALID_RESPONSE
+I (7068) oled_display: SSD1306 OLED initialized at I2C address 0x3C
+I (7108) main-ECGMon: FindAndInitDevices: called
+I (7108) main-ECGMon: ADS1115 #1 (0x48) found - do the initialization
+I (7108) ads111x: ads111x_init_desc
+I (7118) ads111x: ADS1115 devhandle = 0x3fcea944
+I (7118) I2C_Handling: ads111x_init_desc = 0(ESP_OK)
+I (7128) I2C_Handling: Setting low threshold...
+I (7138) I2C_Handling: Setting high threshold...
+I (7138) I2C_Handling: Lo thresh readback = 0x0000
+I (7138) I2C_Handling: Hi thresh readback = 0x8000
+E (7138) main-ECGMon: ADS1115 #2 (0x49) not found! Only 2 ECG channels will be captured.
+I (7148) main-ECGMon: Check for DS3231 
+I (7148) main-ECGMon: DS3231 found - do the initialization
+I (7168) I2C_Handling: InitDS3231 called
+I (7168) main-ECGMon: Check for MPU6050 
+I (7168) main-ECGMon: MPU6050 (0x69) not found - motion gating disabled
+I (7178) main-ECGMon: end FindAndInitDevices
+I (7178) main-ECGMon: Init the PCF8574
+I (7178) main-ECGMon: InitSD_SPI_debug: interactive mode (Y=continue, N=re-init)
+
+--- SD init attempt #1 ---
+I (7198) sdspi_transaction: cmd=52, R1 response: command not supported
+I (7238) sdspi_transaction: cmd=5, R1 response: command not supported
+MOUNT OK. Card info: Name: SD08G
+>>> Press Y to continue booting, or N to re-run SD init: E (8068) lcd_panel.io.i2c: panel_io_i2c_tx_buffer(193):i2c transaction failed
+E (8068) lcd_panel.ssd1306: panel_ssd1306_draw_bitmap(196): io tx param SSD1306_CMD_SET_COLUMN_RANGE failed
+E (9068) lcd_panel.io.i2c: panel_io_i2c_tx_buffer(193): i2c transaction failed
+E (9068) lcd_panel.ssd1306: panel_ssd1306_draw_bitmap(196): io tx param SSD1306_CMD_SET_COLUMN_RANGE failed
+E (10068) lcd_panel.io.i2c: panel_io_i2c_tx_buffer(193): i2c transaction failed
+E (10068) lcd_panel.ssd1306: panel_ssd1306_draw_bitmap(196): io tx param SSD1306_CMD_SET_COLUMN_RANGE failed
+E (11068) lcd_panel.io.i2c: panel_io_i2c_tx_buffer(193): i2c transaction failed
+E (11068) lcd_panel.ssd1306: panel_ssd1306_draw_bitmap(196): io tx param SSD1306_CMD_SET_COLUMN_RANGE failed
+
+gwicks@gwicks-G465:~/CardioPack/ESP32-ECGMonitor$ 

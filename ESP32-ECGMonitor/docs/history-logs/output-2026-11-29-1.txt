@@ -1,0 +1,133 @@
+gwicks@gwicks-G465:~/CardioPack/ESP32-ECGMonitor$ '/home/gwicks/.espressif/tools/python/v6.0.2/venv/bin/python3' '/home/gwicks/.espressif/v6.0.2/esp-idf/tools/idf_monitor.py' -p /dev/ttyUSB0 -b 115200 --toolchain-prefix xtensa-esp32s3-elf- --make ''/home/gwicks/.espressif/tools/python/v6.0.2/venv/bin/python3' '/home/gwicks/.espressif/v6.0.2/esp-idf/tools/idf.py'' --target esp32s3 '/home/gwicks/CardioPack/ESP32-ECGMonitor/build/ESP32-ECGMonitor.elf'
+--- esp-idf-monitor 1.9.0 on /dev/ttyUSB0 115200
+--- Quit: Ctrl+] | Menu: Ctrl+T | Help: Ctrl+T followed by Ctrl+H
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x14f0
+load:0x403c8700,len:0xda0
+load:0x403cb700,len:0x2f54
+entry 0x403c8908
+I (24) boot: ESP-IDF v6.0.2 2nd stage bootloader
+I (25) boot: compile time Nov 29 2026 13:48:00
+I (25) boot: Multicore bootloader
+I (25) boot: chip revision: v0.2
+I (28) boot: efuse block revision: v1.3
+I (31) boot.esp32s3: Boot SPI Speed : 80MHz
+I (35) boot.esp32s3: SPI Mode       : DIO
+I (39) boot.esp32s3: SPI Flash Size : 2MB
+I (43) boot: Enabling RNG early entropy source...
+I (47) boot: Partition Table:
+I (50) boot: ## Label            Usage          Type ST Offset   Length
+I (56) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (63) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (69) boot:  2 factory          factory app      00 00 00010000 00100000
+I (76) boot: End of partition table
+I (79) esp_image: segment 0: paddr=00010020 vaddr=3c0b0020 size=23634h (144948) map
+I (113) esp_image: segment 1: paddr=0003365c vaddr=3fc9a800 size=05230h ( 21040) load
+I (118) esp_image: segment 2: paddr=00038894 vaddr=40374000 size=07784h ( 30596) load
+I (125) esp_image: segment 3: paddr=00040020 vaddr=42000020 size=a2bbch (666556) map
+I (247) esp_image: segment 4: paddr=000e2be4 vaddr=4037b784 size=0efc8h ( 61384) load
+I (261) esp_image: segment 5: paddr=000f1bb4 vaddr=50000000 size=00024h (    36) load
+I (271) boot: Loaded app from partition at offset 0x10000
+I (271) boot: Disabling RNG early entropy source...
+I (281) cpu_start: Multicore app
+I (290) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (291) cpu_start: Pro cpu start user code
+I (291) cpu_start: cpu freq: 160000000 Hz
+I (292) app_init: Application information:
+I (296) app_init: Project name:     ESP32-ECGMonitor
+I (301) app_init: App version:      6497e01
+I (304) app_init: Compile time:     Nov 29 2026 13:47:58
+I (309) app_init: ELF file SHA256:  8c38da87f...
+I (314) app_init: ESP-IDF:          v6.0.2
+I (318) efuse_init: Min chip rev:     v0.0
+I (321) efuse_init: Max chip rev:     v0.99 
+I (325) efuse_init: Chip rev:         v0.2
+I (329) heap_init: Initializing. RAM available for dynamic allocation:
+I (336) heap_init: At 3FCA8B70 len 00040BA0 (258 KiB): RAM
+I (341) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (346) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (351) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (357) spi_flash: detected chip: generic
+I (360) spi_flash: flash io: dio
+W (363) spi_flash: Detected size(16384k) larger than the size in the binary image header(2048k). Using the size in the binary image header.
+I (376) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (382) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (389) main_task: Started on CPU0
+I (409) main_task: Calling app_main()
+I (409) main-ECGMon: app_main: starting
+I (409) main-ECGMon: do_chip_info started
+This is esp32s3 chip with 2 CPU core(s), WiFi/BLE, silicon revision v0.2, 2MB external flash
+Minimum free heap size: 307532 bytes
+I (419) I2C_Handling: InitI2C: starting
+I (919) I2C_Handling: ./main/I2C_Handling.c: called
+I (919) I2C_Handling: &bus_handle = 0x3fca10f0
+I (919) I2C_Handling: ads1115_handle = 0x3fce9f94
+I (919) I2C_Handling: ads1115_b_handle = 0x3fce9fc8
+I (919) I2C_Handling: gpio_exp_handle = 0x3fce9ffc
+I (1929) I2C_Handling: Starting I2C scanner on bus 0...
+I (2929) I2C_Handling: 
+     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
+00: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+30: -- -- -- -- -- -- -- -- -- -- -- -- 3c -- -- -- 
+40: -- -- -- -- -- -- -- -- 48 49 -- -- -- -- -- -- 
+50: -- -- -- -- -- -- -- 57 -- -- -- -- -- -- -- -- 
+60: -- -- -- -- -- -- -- -- 68 -- -- -- -- -- -- -- 
+70: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+W (4959) main-ECGMon: SSD1306 OLED unavailable at 0x3C; continuing without display: ESP_ERR_NOT_FOUND
+I (4969) main-ECGMon: FindAndInitDevices: called
+I (4969) main-ECGMon: ADS1115 #1 (0x48) found - do the initialization
+I (4969) ads111x: ads111x_init_desc
+I (4979) ads111x: ADS1115 devhandle = 0x3fce9f94
+I (4979) I2C_Handling: ads111x_init_desc = 0(ESP_OK)
+I (4979) I2C_Handling: Setting low threshold...
+E (4989) ads111x: Could not write 0x0000 to register 0x02 Error=264 (ESP_ERR_INVALID_RESPONSE)
+E (4999) ads111x:  err from ads111x_write_reg = 264(ESP_ERR_INVALID_RESPONSE)
+I (4999) I2C_Handling: Setting high threshold...
+E (5009) ads111x: Could not write 0x8000 to register 0x03 Error=264 (ESP_ERR_INVALID_RESPONSE)
+E (5019) ads111x:  err from ads111x_write_reg = 264(ESP_ERR_INVALID_RESPONSE)
+E (5019) ads111x: Could not read from register 0x02
+E (5029) ads111x: Could not read from register 0x03
+I (5029) I2C_Handling: Lo thresh readback = 0x0000
+I (5039) I2C_Handling: Hi thresh readback = 0x0000
+I (5039) main-ECGMon: ADS1115 #2 (0x49) found - do the initialization
+I (5049) ads111x: ads111x_init_desc
+I (5049) ads111x: ADS1115 devhandle = 0x3fce9fc8
+I (5059) I2C_Handling: ads111x_init_desc(B) = 0(ESP_OK)
+E (5059) ads111x: Could not write 0x0000 to register 0x02 Error=264 (ESP_ERR_INVALID_RESPONSE)
+E (5069) ads111x:  err from ads111x_write_reg = 264(ESP_ERR_INVALID_RESPONSE)
+E (5079) ads111x: Could not write 0x8000 to register 0x03 Error=264 (ESP_ERR_INVALID_RESPONSE)
+E (5079) ads111x:  err from ads111x_write_reg = 264(ESP_ERR_INVALID_RESPONSE)
+I (5089) main-ECGMon: Check for DS3231 
+I (5089) main-ECGMon: DS3231 found - do the initialization
+I (5099) I2C_Handling: InitDS3231 called
+I (5099) main-ECGMon: Check for MPU6050 
+I (5109) main-ECGMon: MPU6050 (0x69) not found - motion gating disabled
+I (5109) main-ECGMon: end FindAndInitDevices
+I (5119) main-ECGMon: Init the PCF8574
+I (5119) main-ECGMon: InitSD_SPI_debug: interactive mode (Y=continue, N=re-init)
+
+--- SD init attempt #1 ---
+E (5149) vfs_fat_sdmmc: sdmmc_card_init failed (0x107).
+E (5149) vfs_fat_sdmmc: esp_vfs_fat_sdspi_sdcard_init failed (0x107).
+MOUNT FAILED (0x107 = ESP_ERR_TIMEOUT). Check wiring.
+>>> Press Y to continue booting, or N to re-run SD init: (no console input) auto-retryingin 2 s...
+
+--- SD init attempt #2 ---
+E (7179) vfs_fat_sdmmc: sdmmc_card_init failed (0x107).
+E (7179) vfs_fat_sdmmc: esp_vfs_fat_sdspi_sdcard_init failed (0x107).
+MOUNT FAILED (0x107 = ESP_ERR_TIMEOUT). Check wiring.
+>>> Press Y to continue booting, or N to re-run SD init: (no console input) auto-retryingin 2 s...
+
+--- SD init attempt #3 ---
+E (9209) vfs_fat_sdmmc: sdmmc_card_init failed (0x107).
+E (9209) vfs_fat_sdmmc: esp_vfs_fat_sdspi_sdcard_init failed (0x107).
+MOUNT FAILED (0x107 = ESP_ERR_TIMEOUT). Check wiring.
+>>> Press Y to continue booting, or N to re-run SD init: (no console input) auto-retryingin 2 s...
+
+gwicks@gwicks-G465:~/CardioPack/ESP32-ECGMonitor$ 

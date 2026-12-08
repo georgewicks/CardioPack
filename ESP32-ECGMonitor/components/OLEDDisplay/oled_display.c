@@ -22,7 +22,7 @@
 #define OLED_REFRESH_MS             (1000)
 #define OLED_METRICS_PAGE_MS        (5000)
 #define OLED_PAGE_CYCLE_MS          (8000)
-#define OLED_I2C_CLOCK_HZ           (400000)
+#define OLED_I2C_CLOCK_HZ           (100000)
 
 static const char *TAG = "oled_display";
 

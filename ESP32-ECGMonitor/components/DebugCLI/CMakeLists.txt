@@ -1,0 +1,11 @@
+idf_component_register(SRCS "debug_cli.c"
+                       INCLUDE_DIRS "include"
+                                     "$ENV{IDF_PATH}/components/esp_driver_i2c/include"
+                                     "$ENV{IDF_PATH}/components/console"
+                                     "$ENV{IDF_PATH}/components/esp_driver_uart/include"
+                                     "$ENV{IDF_PATH}/components/vfs/include"
+                                     "$ENV{IDF_PATH}/components/esp_hal_i2c/include"
+                                     "$ENV{IDF_PATH}/components/esp_hal_i2c/esp32s3/include"
+                                     "$ENV{IDF_PATH}/components/esp_hal_uart/include"
+                                     "$ENV{IDF_PATH}/components/esp_hal_uart/esp32s3/include"
+                       REQUIRES console esp_driver_i2c esp_driver_uart esp_driver_gpio vfs freertos esp_system)

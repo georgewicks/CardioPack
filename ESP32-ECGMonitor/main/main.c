@@ -37,6 +37,9 @@
 #include "ISHNE.h"
 #include "MPU6050.h"
 #include "logic_analyzer_sd_capture.h"
+#if defined(CONFIG_ECG_DEBUG_CLI_ENABLED) && CONFIG_ECG_DEBUG_CLI_ENABLED
+#include "debug_cli.h"
+#endif
 
 // For the configuration file on the AT24C32, located on the RTC board
 #include "i2c_eeprom.h"
@@ -1239,6 +1242,17 @@ void    post_sta_connected(void)
 void app_main(void)
 {
     ESP_LOGI(TAG, "%s: starting", __func__);
+
+#if defined(CONFIG_ECG_DEBUG_CLI_ENABLED) && CONFIG_ECG_DEBUG_CLI_ENABLED
+    if (debug_cli_triggered(DEBUG_CLI_BOOT_WAIT_MS)) {
+        esp_err_t debug_err = debug_cli_enter();
+        if (debug_err == ESP_OK) {
+            return;
+        }
+        ESP_LOGE("main-ECGMon", "DebugCLI could not start: %s",
+                 esp_err_to_name(debug_err));
+    }
+#endif
 
     do_chip_info();
     xMutex = xSemaphoreCreateMutex();

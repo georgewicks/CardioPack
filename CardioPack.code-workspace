@@ -13,7 +13,6 @@
 	],
 	"settings": {
 		"idf.extensionActivationMode": "always",
-		"idf.currentSetup": "/home/gwicks/.espressif/v6.0.2/esp-idf",
-		"idf.port": "/dev/ttyUSB0"
+		"idf.currentSetup": "/home/gwicks/.espressif/v6.0.2/esp-idf"
 	}
 }

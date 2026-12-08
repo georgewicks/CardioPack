@@ -1,5 +1,17 @@
 menu "Example Configuration"
 
+    menu "Hardware DebugCLI"
+        config ECG_DEBUG_CLI_ENABLED
+            bool "Enable UART hardware DebugCLI"
+            default y
+            help
+                Includes the hardware DebugCLI in the firmware. Press 'd' during
+                the boot window to enter it over UART0.
+
+                Disable this option for release builds to exclude the component
+                and reduce firmware size.
+    endmenu
+
     config ESP_WIFI_SSID
         string "WiFi SSID"
         default "myssid"
