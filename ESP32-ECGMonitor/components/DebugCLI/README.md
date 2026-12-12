@@ -15,6 +15,7 @@ Available commands:
 * `i2c probe <hex-address>`
 * `oled probe`
 * `rtc test`
+* `eeprom test`
 * `ads1115 test [count]`
 * `ads1115 trace [count]`
 * `reboot`

@@ -26,6 +26,7 @@
 #define DEBUG_CLI_I2C_SCL GPIO_NUM_5
 #define DEBUG_CLI_OLED_ADDRESS 0x3C
 #define DEBUG_CLI_RTC_ADDRESS 0x68
+#define DEBUG_CLI_EEPROM_ADDRESS 0x57
 #define DS3231_SECONDS_REGISTER 0x00
 #define DS3231_STATUS_REGISTER 0x0F
 #define DS3231_OSCILLATOR_STOP_FLAG 0x80
@@ -37,6 +38,7 @@ static bool s_temporary_i2c_bus_owned;
 
 extern i2c_master_bus_handle_t bus_handle;
 extern SemaphoreHandle_t xMutex;
+extern i2c_master_dev_handle_t rtc_handle;
 
 static esp_err_t ads1115_write_register(i2c_master_dev_handle_t dev,
                                         uint8_t reg,
@@ -142,20 +144,16 @@ static esp_err_t release_temporary_i2c_bus(i2c_master_bus_handle_t bus)
 
 static esp_err_t probe_i2c_address(i2c_master_bus_handle_t bus, uint16_t address)
 {
-    esp_err_t err = ESP_ERR_NOT_FOUND;
+    return i2c_master_probe(bus, address, 100);
+}
+
+static esp_err_t read_rtc_register(i2c_master_dev_handle_t dev,
+                                   uint8_t reg, uint8_t *value)
+{
+    esp_err_t err = ESP_ERR_INVALID_RESPONSE;
     for (unsigned attempt = 1; attempt <= 3; attempt++) {
-        if (xMutex != NULL) {
-            if (xSemaphoreTake(xMutex, pdMS_TO_TICKS(250)) != pdTRUE) {
-                err = ESP_ERR_TIMEOUT;
-                continue;
-            }
-        }
-
-        err = i2c_master_probe(bus, address, 100);
-        if (xMutex != NULL) {
-            xSemaphoreGive(xMutex);
-        }
-
+        err = i2c_master_transmit_receive(
+            dev, &reg, 1, value, 1, pdMS_TO_TICKS(100));
         if (err == ESP_OK) {
             return ESP_OK;
         }
@@ -189,7 +187,7 @@ static int command_i2c_scan(int argc, char **argv)
                 continue;
             }
 
-            err = i2c_master_probe(bus, address, 100);
+            err = probe_i2c_address(bus, address);
             if (err == ESP_OK) {
                 printf("%02x ", address);
                 device_count++;
@@ -229,6 +227,20 @@ static int command_i2c_probe(int argc, char **argv)
     if (err == ESP_OK) {
         printf("PASS: device acknowledged at 0x%02lX\n", address);
     } else {
+        if (address == 0x68 && rtc_handle != NULL) {
+            const uint8_t seconds_reg = DS3231_SECONDS_REGISTER;
+            uint8_t seconds;
+            esp_err_t read_err = read_rtc_register(
+                rtc_handle, seconds_reg, &seconds);
+            if (read_err == ESP_OK) {
+                printf("PASS: DS3231 register read at 0x68 succeeded (seconds=0x%02X)\n",
+                       seconds);
+                err = ESP_OK;
+                release_temporary_i2c_bus(bus);
+                return 0;
+            }
+            printf("DS3231 direct register read: %s\n", esp_err_to_name(read_err));
+        }
         printf("FAIL: no response at 0x%02lX: %s\n",
                address, esp_err_to_name(err));
     }
@@ -296,10 +308,10 @@ static int command_oled_dispatch(int argc, char **argv)
     return 1;
 }
 
-static int command_rtc_dispatch(int argc, char **argv)
+static int command_eeprom_dispatch(int argc, char **argv)
 {
     if (argc != 2 || strcmp(argv[1], "test") != 0) {
-        printf("Usage: rtc test\n");
+        printf("Usage: eeprom test\n");
         return 1;
     }
 
@@ -313,20 +325,60 @@ static int command_rtc_dispatch(int argc, char **argv)
 
     i2c_device_config_t dev_config = {
         .dev_addr_length = I2C_ADDR_BIT_LEN_7,
-        .device_address = DEBUG_CLI_RTC_ADDRESS,
+        .device_address = DEBUG_CLI_EEPROM_ADDRESS,
         .scl_speed_hz = DEBUG_CLI_I2C_SPEED_HZ,
-        .scl_wait_us = 20000,
+        .scl_wait_us = 100,
     };
     err = i2c_master_bus_add_device(bus, &dev_config, &dev);
     if (err != ESP_OK) {
-        printf("FAIL: DS3231 device setup: %s\n", esp_err_to_name(err));
-        goto cleanup;
+        printf("FAIL: AT24C32 device setup: %s\n", esp_err_to_name(err));
+        release_temporary_i2c_bus(bus);
+        return 1;
     }
 
-    err = probe_i2c_address(bus, DEBUG_CLI_RTC_ADDRESS);
+    err = i2c_master_probe(bus, DEBUG_CLI_EEPROM_ADDRESS, 100);
     if (err != ESP_OK) {
-        printf("FAIL: DS3231 at 0x%02X did not acknowledge: %s\n",
-               DEBUG_CLI_RTC_ADDRESS, esp_err_to_name(err));
+        printf("FAIL: AT24C32 at 0x%02X did not acknowledge: %s\n",
+               DEBUG_CLI_EEPROM_ADDRESS, esp_err_to_name(err));
+        i2c_master_bus_rm_device(dev);
+        release_temporary_i2c_bus(bus);
+        return 1;
+    }
+
+    const uint8_t address_bytes[2] = {0x00, 0x00};
+    uint8_t first_byte = 0;
+    err = i2c_master_transmit_receive(dev, address_bytes, sizeof(address_bytes),
+                                      &first_byte, 1, pdMS_TO_TICKS(100));
+    if (err == ESP_OK) {
+        printf("PASS: AT24C32 at 0x%02X read address 0x0000: 0x%02X\n",
+               DEBUG_CLI_EEPROM_ADDRESS, first_byte);
+    } else {
+        printf("FAIL: AT24C32 read address 0x0000: %s\n",
+               esp_err_to_name(err));
+    }
+
+    i2c_master_bus_rm_device(dev);
+    release_temporary_i2c_bus(bus);
+    return err == ESP_OK ? 0 : 1;
+}
+
+static int command_rtc_dispatch(int argc, char **argv)
+{
+    if (argc != 2 || strcmp(argv[1], "test") != 0) {
+        printf("Usage: rtc test\n");
+        return 1;
+    }
+
+    i2c_master_bus_handle_t bus = NULL;
+    i2c_master_dev_handle_t dev = rtc_handle;
+    esp_err_t err = with_temporary_i2c_bus(&bus);
+    if (err != ESP_OK) {
+        printf("FAIL: I2C bus setup: %s\n", esp_err_to_name(err));
+        return 1;
+    }
+    if (dev == NULL) {
+        printf("FAIL: DS3231 device handle is unavailable\n");
+        err = ESP_ERR_NOT_FOUND;
         goto cleanup;
     }
 
@@ -336,7 +388,7 @@ static int command_rtc_dispatch(int argc, char **argv)
         if (i != 0) {
             vTaskDelay(pdMS_TO_TICKS(1500));
         }
-        err = i2c_master_transmit_receive(dev, &seconds_reg, 1, &seconds[i], 1, 100);
+        err = read_rtc_register(dev, seconds_reg, &seconds[i]);
         if (err != ESP_OK) {
             printf("FAIL: DS3231 seconds read %u: %s\n", i + 1, esp_err_to_name(err));
             goto cleanup;
@@ -352,7 +404,7 @@ static int command_rtc_dispatch(int argc, char **argv)
 
     const uint8_t status_reg = DS3231_STATUS_REGISTER;
     uint8_t status;
-    err = i2c_master_transmit_receive(dev, &status_reg, 1, &status, 1, 100);
+    err = read_rtc_register(dev, status_reg, &status);
     if (err != ESP_OK) {
         printf("FAIL: DS3231 status read: %s\n", esp_err_to_name(err));
         goto cleanup;
@@ -368,13 +420,6 @@ static int command_rtc_dispatch(int argc, char **argv)
     }
 
 cleanup:
-    if (dev != NULL) {
-        esp_err_t cleanup_err = i2c_master_bus_rm_device(dev);
-        if (cleanup_err != ESP_OK) {
-            printf("FAIL: DS3231 device cleanup: %s\n", esp_err_to_name(cleanup_err));
-            err = cleanup_err;
-        }
-    }
     esp_err_t cleanup_err = release_temporary_i2c_bus(bus);
     if (cleanup_err != ESP_OK) {
         printf("FAIL: I2C bus cleanup: %s\n", esp_err_to_name(cleanup_err));
@@ -777,6 +822,13 @@ esp_err_t debug_cli_enter(void)
     };
     ESP_ERROR_CHECK(esp_console_cmd_register(&rtc_cmd));
 
+    const esp_console_cmd_t eeprom_cmd = {
+        .command = "eeprom",
+        .help = "AT24C32 commands: eeprom test",
+        .func = &command_eeprom_dispatch,
+    };
+    ESP_ERROR_CHECK(esp_console_cmd_register(&eeprom_cmd));
+
     const esp_console_cmd_t ads1115_test_cmd = {
         .command = "ads1115",
         .help = "ADS1115 commands: ads1115 test [count] | ads1115 trace [count]",
@@ -793,7 +845,7 @@ esp_err_t debug_cli_enter(void)
 
     printf("\nESP32-ECGMonitor Hardware DebugCLI\n");
     printf("Commands: help, i2c scan, i2c probe <hex>, oled probe, "
-           "rtc test, ads1115 test/trace, reboot\n");
+           "rtc test, eeprom test, ads1115 test/trace, reboot\n");
     fflush(stdout);
 
     ESP_LOGI(TAG, "Starting esp_console REPL");

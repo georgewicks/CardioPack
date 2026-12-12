@@ -1243,6 +1243,16 @@ void app_main(void)
 {
     ESP_LOGI(TAG, "%s: starting", __func__);
 
+    do_chip_info();
+    xMutex = xSemaphoreCreateMutex();
+    if(xMutex == NULL)
+    {
+        ESP_LOGE(TAG, "xSemaphoreCreateMutex = NULL returned!");
+        do_restart();
+    }
+
+    InitI2C();
+
 #if defined(CONFIG_ECG_DEBUG_CLI_ENABLED) && CONFIG_ECG_DEBUG_CLI_ENABLED
     if (debug_cli_triggered(DEBUG_CLI_BOOT_WAIT_MS)) {
         esp_err_t debug_err = debug_cli_enter();
@@ -1254,15 +1264,6 @@ void app_main(void)
     }
 #endif
 
-    do_chip_info();
-    xMutex = xSemaphoreCreateMutex();
-    if(xMutex == NULL)
-    {
-        ESP_LOGE(TAG, "xSemaphoreCreateMutex = NULL returned!");
-        do_restart();
-    }
-
-    InitI2C();
     const esp_err_t oled_err = oled_display_init(bus_handle, OLED_DISPLAY_ADDR);
     if (oled_err != ESP_OK) {
         ESP_LOGW(TAG, "SSD1306 OLED unavailable at 0x%02X; continuing without display: %s",

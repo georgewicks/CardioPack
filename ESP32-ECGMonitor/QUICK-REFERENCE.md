@@ -73,3 +73,6 @@ external or enabled pull-ups.
    100 kHz.
 6. Shorten SDA/SCL wiring before changing device configuration.
 7. Verify SD pull-ups on MISO, MOSI, and CS before investigating SPI code.
+
+For a complete isolation checklist, including common-rail versus local-device
+diagnosis, see [I2C Board Bring-Up Checklist](./docs/I2C-BOARD-BRINGUP.md).
