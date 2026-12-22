@@ -1,5 +1,7 @@
 # Soldering Basics and Rules
 
+[简体中文](./SOLDERING-BasicsNRules.zh-CN.md)
+
 Soldering has not been second nature to me, and I realize that I am probably
 not alone among experimenters. Even in engineering courses, soldering and
 hardware debugging can receive less attention than the rest of the work.
