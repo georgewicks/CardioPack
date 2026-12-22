@@ -15,8 +15,8 @@ the oscilloscope; it is not an I2C signal.
 
 ## Scope setup
 
-1. Probe SDA (GPIO4) on CH1.
-2. Probe SCL (GPIO5) on CH2.
+1. Probe SDA (GPIO8) on CH1.
+2. Probe SCL (GPIO9) on CH2.
 3. Set both channels to 3.3 V/div or another range that keeps the 3.3 V idle
    level visible.
 4. Set ground references to the same common circuit ground.

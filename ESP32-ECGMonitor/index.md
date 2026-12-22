@@ -14,6 +14,7 @@ information.
 
 ## Hardware
 
+- [Soldering basics and rules](./docs/SOLDERING-BasicsNRules.md)
 - [Qwiic/STEMMA QT I2C](./docs/Using-Qwiic-STEMMA-QT-for-I2C.md)
 - [Test and verification checklist](./docs/TEST-WALKTHROUGH.md)
 - [Unipolar 12-lead design](./docs/UNIPOLAR-12-LEAD.md)

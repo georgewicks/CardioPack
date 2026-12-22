@@ -10,6 +10,7 @@ project:
         - file: QUICK-REFERENCE.md
         - file: README.md
         - file: docs/TEST-WALKTHROUGH.md
+        - file: docs/SOLDERING-BasicsNRules.md
         - file: ECG_DSP.md
           children:
             - file: BasicsOfDSP.md

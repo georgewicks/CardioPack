@@ -23,8 +23,8 @@
 #include "driver/gpio.h"
 #include "spoof_i2cdev.h"
 
-#define I2C_MASTER_SDA_IO           4
-#define I2C_MASTER_SCL_IO           5
+#define I2C_MASTER_SDA_IO           8
+#define I2C_MASTER_SCL_IO           9
 #define I2C_MASTER_NUM              I2C_NUM_0
 #define I2C_MASTER_FREQ_HZ          400000
 

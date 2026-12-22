@@ -9,7 +9,7 @@ reads the serial log and reports the same gates.
 
 | Function | Pins / address |
 |---|---|
-| I²C bus | SDA = GPIO4, SCL = GPIO5 (4.7 kΩ pull-ups to 3.3 V; account for onboard 10 kΩ pull-ups) |
+| I²C bus | SDA = GPIO8, SCL = GPIO9 (4.7 kΩ pull-ups to 3.3 V; account for onboard 10 kΩ pull-ups) |
 | SD card (SPI) | MOSI = 17, MISO = 15, CLK = 18, CS = 16 (10 kΩ pull-ups on MISO/MOSI/CS) |
 | ADS1115 #1 | I²C `0x48` (ADDR → GND) |
 | ADS1115 #2 | I²C `0x49` (ADDR → VDD) |

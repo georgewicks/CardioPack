@@ -8,8 +8,8 @@ a local connection problem.
 
 - [ ] Solder 3.3 V from the ESP32-S3 to a clearly identified 3.3 V rail.
 - [ ] Solder ESP32-S3 GND to a clearly identified GND rail.
-- [ ] Solder SDA from ESP32-S3 GPIO4 to a clearly identified SDA rail.
-- [ ] Solder SCL from ESP32-S3 GPIO5 to a clearly identified SCL rail.
+- [ ] Solder SDA from ESP32-S3 GPIO8 to a clearly identified SDA rail.
+- [ ] Solder SCL from ESP32-S3 GPIO9 to a clearly identified SCL rail.
 - [ ] Use one common ground for the ESP32-S3 and every I2C board.
 - [ ] Verify 3.3 V on the rail, not 5 V.
 - [ ] Verify SDA and SCL have I2C pull-ups to 3.3 V.
@@ -23,8 +23,8 @@ For this project:
 
 | Signal | ESP32-S3 pin |
 |---|---|
-| SDA | GPIO4 |
-| SCL | GPIO5 |
+| SDA | GPIO8 |
+| SCL | GPIO9 |
 
 ## 2. Add and inspect the DS3231/AT24C32 board
 
@@ -80,7 +80,7 @@ before DebugCLI.
 
 The ADS1115 test passes and `i2c scan` shows `0x48` or `0x49`.
 
-This indicates that GPIO4, GPIO5, common power, common ground, and the shared
+This indicates that GPIO8, GPIO9, common power, common ground, and the shared
 bus pull-ups are functioning. It is also evidence that the ESP32-S3 I2C master
 is capable of register read/write operations.
 
@@ -106,7 +106,7 @@ Possible shared-bus causes include:
 
 - Missing or incorrect 3.3 V/GND connection.
 - SDA/SCL wires reversed or on the wrong GPIO.
-- GPIO4/SDA or GPIO5/SCL shorts.
+- GPIO8/SDA or GPIO9/SCL shorts.
 - Pull-ups missing, to 5 V instead of 3.3 V, or effectively too weak/strong.
 - Excessive wire length, poor breadboard contact, or a solder bridge.
 - One device or breakout pulling SDA/SCL continuously low.
@@ -145,5 +145,5 @@ The following combination is decisive:
 | Startup I2C scan | ADS1115 test | EEPROM test | RTC test | Likely area |
 |---|---|---|---|---|
 | ADS1115 found | Pass | Fail | Fail | RTC breakout board/wiring |
-| ADS1115 missing | Fail | Fail | Fail | Common power, ground, GPIO4/5, or shared pull-ups |
+| ADS1115 missing | Fail | Fail | Fail | Common power, ground, GPIO8/9, or shared pull-ups |
 | 0x57 and 0x68 found | Pass | Pass | Pass | Bring-up complete |

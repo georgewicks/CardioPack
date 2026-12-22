@@ -63,7 +63,7 @@ Slide **heat-shrink** over each joint and shrink it for strain relief.
 | MPU6050  | VCC | GND | SDA | SCL | AD0→VDD = 0x69; INT optional |
 | PCF8574  | VCC | GND | SDA | SCL | A0–A2 set the I2C address |
 
-The ESP32-S3 side: SDA = GPIO4, SCL = GPIO5 (see `main/include/common.h`).
+The ESP32-S3 side: SDA = GPIO8, SCL = GPIO9 (see `main/include/common.h`).
 
 ## Bus topology and pull-ups
 - Use a **4-port Qwiic hub** (star topology) or short daisy-chains.

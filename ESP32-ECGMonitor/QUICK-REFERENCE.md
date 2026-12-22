@@ -8,8 +8,8 @@ verify the source and update this page and the broader document together.
 
 | Item | Current setting |
 |---|---|
-| SDA | GPIO4 |
-| SCL | GPIO5 |
+| SDA | GPIO8 |
+| SCL | GPIO9 |
 | Voltage | 3.3 V |
 | Firmware bus speed | 100 kHz |
 | Pull-ups | 4.7 kΩ SDA and 4.7 kΩ SCL to 3.3 V |
@@ -66,7 +66,7 @@ external or enabled pull-ups.
 ## Firmware troubleshooting checklist
 
 1. Verify 3.3 V and ground at every board.
-2. Verify SDA=GPIO4 and SCL=GPIO5.
+2. Verify SDA=GPIO8 and SCL=GPIO9.
 3. Verify the I2C pull-ups are to 3.3 V, not 5 V.
 4. Verify addresses with the I2C scanner.
 5. If repeated reads fail, reduce the bus speed from 400 kHz or 1 MHz to

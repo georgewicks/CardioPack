@@ -45,8 +45,8 @@
 #define OLED_DISPLAY_ADDR   0x3C //!< SSD1306 OLED, alternate address is commonly 0x3D
 
 // I2C GPIO 
-#define GPIO_I2C_SDA            GPIO_NUM_4
-#define GPIO_I2C_SCL            GPIO_NUM_5
+#define GPIO_I2C_SDA            GPIO_NUM_8
+#define GPIO_I2C_SCL            GPIO_NUM_9
 //#define GPIO_I2C_ALERT          GPIO_NUM_6
 #define GPIO_I2C_ALERT          GPIO_NUM_21
 

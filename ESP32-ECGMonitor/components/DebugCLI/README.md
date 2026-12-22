@@ -27,7 +27,7 @@ The component is included by default. For release builds, disable
 
 ## DS3231 bring-up
 
-Connect the DS3231 to 3.3 V, GND, SDA (GPIO4), and SCL (GPIO5), with
+Connect the DS3231 to 3.3 V, GND, SDA (GPIO8), and SCL (GPIO9), with
 appropriate I2C pull-ups. At the `ecg-debug>` prompt, enter `rtc test`.
 The command probes address `0x68`, reads the seconds register twice about
 1.5 seconds apart, and reads the oscillator-stop flag. It reports `PASS` if
