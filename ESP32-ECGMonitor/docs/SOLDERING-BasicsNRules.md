@@ -24,6 +24,8 @@ keep signal wires reasonably short, and leave enough slack for connections not
 to be pulled. Check which holes are connected: this project's protoboard has
 groups of connected holes as well as rails.
 
+<img src="../images/solderingitems/web/PCB-protoboards.jpeg" alt="PCBs and protoboards used for the ECG project" width="40%">
+
 ## Safety first
 
 - Disconnect USB, batteries, and other power sources before soldering,
@@ -34,6 +36,8 @@ groups of connected holes as well as rails.
 - Wear eye protection, especially when clipping leads or removing solder.
   Keep the hot iron in its stand when not in use and away from cables and
   flammable materials. Do not leave it unattended while hot.
+
+  <img src="../images/solderingitems/web/visors-w-magnifying-lens.jpeg" alt="Safety visors with magnifying lenses" width="30%">
 - Wash hands after handling solder and before eating or drinking. Leaded
   solder contains toxic lead; follow local rules for handling and disposal.
 - Keep ECG electrodes disconnected from people during bench construction
@@ -50,11 +54,17 @@ groups of connected holes as well as rails.
   without touching neighboring connections.
 - Electronics solder, preferably flux-core, and electronics-grade flux
   compatible with the solder. Do not use plumbing or acid flux.
+
+  <img src="../images/solderingitems/web/solder-flux-desolder.jpeg" alt="Solder, flux, and desoldering supplies" width="35%">
 - A purpose-made brass tip cleaner or a lightly damp soldering sponge.
 - Solder wick for removing excess solder, plus a suitable soldering iron.
 - Helping hands or a board holder, good lighting, and magnification if useful.
+
+  <img src="../images/solderingitems/web/work-lectern-4-ft.jpeg" alt="Four-foot work lectern used as a soldering work surface" width="35%">
 - Wire cutters, wire strippers, a multimeter, and insulated hookup wire
   (such as 24-26 AWG where appropriate).
+
+  <img src="../images/solderingitems/web/various-tools.jpeg" alt="Wire cutters, strippers, multimeter, and hookup wire" width="35%">
 - Heat-shrink tubing sized to the wire and a heat gun if insulation is
   needed. Avoid an open flame near the board.
 - Optional reusable mounting putty to hold a wire **away from the hot joint**;
@@ -115,8 +125,11 @@ wetting, and mechanical force are possible contributors to lifted pads; the
 exact cause of this particular damage is not established.
 
 The lesson: a correctly valued resistor cannot pull up a line if the copper
-path to it is broken. A photo of the damaged area and one of the repair
-would be useful additions to this case study.
+path to it is broken.
+
+<img src="../images/boardtraceproblemandsolution/web/problem-found.jpeg" alt="The damaged SCL trace and lifted eyelet found during I2C debugging" width="45%">
+
+<img src="../images/boardtraceproblemandsolution/web/solution.jpeg" alt="The repaired SCL rail" width="45%">
 
 ## Board bring-up checklist
 
