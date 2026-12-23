@@ -26,6 +26,19 @@ For this project:
 | SDA | GPIO8 |
 | SCL | GPIO9 |
 
+Wire color convention (fixed for this project — do not change mid-build):
+
+| Signal | Color |
+|---|---|
+| 3.3 V | orange |
+| 5 V | red |
+| GND | black |
+| SDA | yellow |
+| SCL | green |
+
+Use the same colors on every board so a swapped SDA/SCL or a missing ground
+is visible at a glance.
+
 ## 2. Add and inspect the DS3231/AT24C32 board
 
 - [ ] Connect DS3231 breakout VCC to the 3.3 V rail.
