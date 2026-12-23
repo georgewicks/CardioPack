@@ -76,3 +76,24 @@ external or enabled pull-ups.
 
 For a complete isolation checklist, including common-rail versus local-device
 diagnosis, see [I2C Board Bring-Up Checklist](./docs/I2C-BOARD-BRINGUP.md).
+
+## ESP-IDF build environment
+
+The firmware builds with ESP-IDF v6.0.2, managed by the VS Code ESP-IDF
+extension (Espressif Install Manager, "EIM"). Do not hand-create Python
+virtual environments for ESP-IDF; the extension owns the toolchain and the
+Python environment.
+
+| Setting | Value |
+|---|---|
+| `idf.currentSetup` | `~/.espressif/v6.0.2/esp-idf` |
+| ESP-IDF path (`IDF_PATH`) | `~/.espressif/v6.0.2/esp-idf` |
+| Tools path (`IDF_TOOLS_PATH`) | `~/.espressif/tools` |
+| Python env (`IDF_PYTHON_ENV_PATH`) | `~/.espressif/tools/python/v6.0.2/venv` |
+| Target | `esp32s3` |
+
+If the extension reports `Required dependency Python is missing`, the
+workspace's stored ESP-IDF config is stale. Re-run **ESP-IDF: Configure
+ESP-IDF Extension** → **Use Existing Setup** and reselect the paths above;
+this regenerates `IDF_PYTHON_ENV_PATH` and `IDF_PATH`. Confirm the result
+with **ESP-IDF: Doctor Command**.

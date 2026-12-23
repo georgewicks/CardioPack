@@ -31,10 +31,18 @@
 #define DS3231_STATUS_REGISTER 0x0F
 #define DS3231_OSCILLATOR_STOP_FLAG 0x80
 
+/* Conversion config used by the ADS1115 trace/test commands:
+ * AIN0 vs GND, PGA = +/-4.096 V (bits 11:9 = 001), single-shot,
+ * 860 SPS, COMP_QUE = 00 (RDY on ALERT/RDY). */
+#define DEBUG_CLI_ADS1115_TEST_CONFIG 0xC3E0
+/* LSB in volts for the PGA selected above: 4.096 / 32768 = 125 uV. */
+#define DEBUG_CLI_ADS1115_TEST_LSB_V  (4.096 / 32768.0)
+
 static const char *TAG = "DebugCLI";
 static bool s_uart_ready;
 static volatile uint32_t s_ads1115_isr_count;
 static bool s_temporary_i2c_bus_owned;
+static bool s_gpio_isr_service_installed;
 
 extern i2c_master_bus_handle_t bus_handle;
 extern SemaphoreHandle_t xMutex;
@@ -522,7 +530,7 @@ static int command_ads1115_dispatch(int argc, char **argv)
                 err = ads1115_write_register(dev, 3, 0x8000);
             }
             if (err == ESP_OK) {
-                err = ads1115_write_register(dev, 1, 0xC3E0);
+                err = ads1115_write_register(dev, 1, DEBUG_CLI_ADS1115_TEST_CONFIG);
             }
             esp_rom_delay_us(1300);
 
@@ -635,6 +643,18 @@ static int command_ads1115_test(int argc, char **argv)
         err = ads1115_write_register(dev, 3, 0x8000);
     }
     if (err != ESP_OK) {
+        /* Rare transient NACK right after probe: retry once so the test
+         * reflects the hardware rather than a bus glitch, but report it. */
+        vTaskDelay(pdMS_TO_TICKS(2));
+        err = ads1115_write_register(dev, 2, 0x0000);
+        if (err == ESP_OK) {
+            err = ads1115_write_register(dev, 3, 0x8000);
+        }
+        if (err == ESP_OK) {
+            printf("NOTE: RDY threshold write needed one retry (transient NACK)\n");
+        }
+    }
+    if (err != ESP_OK) {
         printf("FAIL: could not set RDY threshold registers: %s\n",
                esp_err_to_name(err));
         i2c_master_bus_rm_device(dev);
@@ -651,6 +671,20 @@ static int command_ads1115_test(int argc, char **argv)
     }
     if (err == ESP_OK) {
         err = ads1115_read_register(dev, 1, &config);
+    }
+    if (err != ESP_OK) {
+        vTaskDelay(pdMS_TO_TICKS(2));
+        err = ads1115_read_register(dev, 2, &lo_thresh);
+        if (err == ESP_OK) {
+            err = ads1115_read_register(dev, 3, &hi_thresh);
+        }
+        if (err == ESP_OK) {
+            err = ads1115_read_register(dev, 1, &config);
+        }
+    }
+    if (err != ESP_OK) {
+        printf("WARN: register readback failed: %s (LO=0x%04X HI=0x%04X CONFIG=0x%04X)\n",
+               esp_err_to_name(err), lo_thresh, hi_thresh, config);
     }
     printf("ADS1115 0x48 register check: LO=0x%04X HI=0x%04X CONFIG=0x%04X\n",
            lo_thresh, hi_thresh, config);
@@ -678,14 +712,23 @@ static int command_ads1115_test(int argc, char **argv)
         return 1;
     }
 
-    err = gpio_install_isr_service(0);
-    if (err != ESP_OK && err != ESP_ERR_INVALID_STATE) {
-        printf("FAIL: could not install GPIO ISR service: %s\n",
-               esp_err_to_name(err));
-        vSemaphoreDelete(ready);
-        i2c_master_bus_rm_device(dev);
-        release_temporary_i2c_bus(bus);
-        return 1;
+    /* The GPIO ISR service is installed once and left in place; installing it
+     * again on repeated invocations logs a confusing "already installed"
+     * error, so only install it the first time. */
+    if (!s_gpio_isr_service_installed) {
+        err = gpio_install_isr_service(0);
+        if (err == ESP_OK) {
+            s_gpio_isr_service_installed = true;
+        } else if (err != ESP_ERR_INVALID_STATE) {
+            printf("FAIL: could not install GPIO ISR service: %s\n",
+                   esp_err_to_name(err));
+            vSemaphoreDelete(ready);
+            i2c_master_bus_rm_device(dev);
+            release_temporary_i2c_bus(bus);
+            return 1;
+        } else {
+            s_gpio_isr_service_installed = true;
+        }
     }
     err = gpio_isr_handler_add(GPIO_NUM_21, ads1115_alert_isr, ready);
     if (err != ESP_OK) {
@@ -700,10 +743,23 @@ static int command_ads1115_test(int argc, char **argv)
     s_ads1115_isr_count = 0;
     unsigned interrupt_count = 0;
     unsigned read_count = 0;
+    unsigned start_retry_count = 0;
 
     printf("Running %u ADS1115 single-shot conversions...\n", count);
     for (unsigned i = 0; i < count; i++) {
-        err = ads1115_write_register(dev, 1, 0xC3E0);
+        bool start_retried = false;
+        err = ads1115_write_register(dev, 1, DEBUG_CLI_ADS1115_TEST_CONFIG);
+        if (err != ESP_OK) {
+            /* A single NACK right after setup is usually a transient bus
+             * glitch. Retry once so the result reflects the hardware, but
+             * keep it visible so a real fault is never masked. */
+            vTaskDelay(pdMS_TO_TICKS(2));
+            err = ads1115_write_register(dev, 1, DEBUG_CLI_ADS1115_TEST_CONFIG);
+            if (err == ESP_OK) {
+                start_retry_count++;
+                start_retried = true;
+            }
+        }
         if (err != ESP_OK) {
             printf("[%02u] FAIL: could not start conversion: %s\n",
                    i + 1, esp_err_to_name(err));
@@ -721,23 +777,25 @@ static int command_ads1115_test(int argc, char **argv)
         if (read_err == ESP_OK) {
             read_count++;
             int16_t signed_raw = (int16_t)raw;
-            printf("[%02u] IRQ=%s raw=0x%04X signed=%6d",
+            printf("[%02u] %sIRQ=%s raw=0x%04X signed=%6d",
                    i + 1,
+                   start_retried ? "start=RETRY " : "",
                    interrupt_received ? "YES" : "NO",
                    raw,
                    signed_raw);
             printf(" approx=%.6f V\n",
-                   (double)signed_raw * 0.000125);
+                   (double)signed_raw * DEBUG_CLI_ADS1115_TEST_LSB_V);
         } else {
-            printf("[%02u] IRQ=%s conversion read FAIL: %s\n",
+            printf("[%02u] %sIRQ=%s conversion read FAIL: %s\n",
                    i + 1,
+                   start_retried ? "start=RETRY " : "",
                    interrupt_received ? "YES" : "NO",
                    esp_err_to_name(read_err));
         }
     }
 
-    printf("ADS1115 test result: interrupts=%u/%u reads=%u/%u ISR_count=%lu\n",
-           interrupt_count, count, read_count, count,
+    printf("ADS1115 test result: interrupts=%u/%u reads=%u/%u retries=%u ISR_count=%lu\n",
+           interrupt_count, count, read_count, count, start_retry_count,
            (unsigned long)s_ads1115_isr_count);
 
     gpio_isr_handler_remove(GPIO_NUM_21);
