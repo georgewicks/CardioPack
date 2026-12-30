@@ -1,0 +1,15 @@
+
+{
+  "mcpServers": {
+    "kipilot-mcp": {
+      "type": "stdio",
+      "command": "kipilot-mcp",
+      "env": {
+        "KIPILOT_KICAD_CLIENT_NAME": "kipilot-mcp",
+        "KIPILOT_KICAD_TIMEOUT_MS": "60000",
+        "KIPILOT_LOG_LEVEL": "INFO",
+        "KIPILOT_LOG_FILE": ".logs/kipilot-mcp.log"
+      }
+    }
+  }
+}
