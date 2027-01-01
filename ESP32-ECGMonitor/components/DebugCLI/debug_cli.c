@@ -44,6 +44,10 @@
 #define DEBUG_CLI_ADS1115_ADDRESS_B    0x49
 #define DEBUG_CLI_ADS1115_ALERT_GPIO_A GPIO_NUM_21
 #define DEBUG_CLI_ADS1115_ALERT_GPIO_B GPIO_NUM_7
+/* SCL wait timeout for the ADS1115 devices. Matches the value the main app
+ * uses for the same chips; the ESP32-S3 default is 2000 us and 100 us is far
+ * too tight, causing transient SCL disturbances to be reported as NACK. */
+#define DEBUG_CLI_ADS1115_SCL_WAIT_US 5000
 
 static const char *TAG = "DebugCLI";
 static bool s_uart_ready;
@@ -508,7 +512,7 @@ static int command_ads1115_dispatch(int argc, char **argv)
             .dev_addr_length = I2C_ADDR_BIT_LEN_7,
             .device_address = 0x48,
             .scl_speed_hz = DEBUG_CLI_I2C_SPEED_HZ,
-            .scl_wait_us = 100,
+            .scl_wait_us = DEBUG_CLI_ADS1115_SCL_WAIT_US,
         };
         i2c_master_dev_handle_t dev = NULL;
         err = i2c_master_bus_add_device(bus, &dev_config, &dev);
@@ -628,7 +632,7 @@ static int ads1115_test_chip(int argc, char **argv,
         .dev_addr_length = I2C_ADDR_BIT_LEN_7,
         .device_address = address,
         .scl_speed_hz = DEBUG_CLI_I2C_SPEED_HZ,
-        .scl_wait_us = 100,
+        .scl_wait_us = DEBUG_CLI_ADS1115_SCL_WAIT_US,
     };
     i2c_master_dev_handle_t dev = NULL;
     err = i2c_master_bus_add_device(bus, &dev_config, &dev);

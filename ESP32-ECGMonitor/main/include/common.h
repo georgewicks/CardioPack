@@ -43,7 +43,7 @@
 #define DS3231_ADDR         0x68 //!< I2C address
 #define MPU6050_ADDR        0x69 //!< MPU6050 (AD0 -> VDD; 0x68 is taken by the DS3231)
 #define OLED_DISPLAY_ADDR   0x3C //!< SSD1306 OLED, alternate address is commonly 0x3D
-
+    
 // I2C GPIO 
 #define GPIO_I2C_SDA            GPIO_NUM_8
 #define GPIO_I2C_SCL            GPIO_NUM_9
