@@ -17,6 +17,7 @@ Available commands:
 * `rtc test`
 * `eeprom test`
 * `ads1115 test [count]`
+* `ads1115 test2 [count]`
 * `ads1115 trace [count]`
 * `reboot`
 
@@ -44,12 +45,15 @@ failures. No EEPROM is needed or tested.
 
 * ADS1115 test command implemented:
     * `ads1115 test [count]`
-    * Scans for address `0x48`
-    * Configures conversion-ready threshold registers
-    * Starts single-shot conversions on AIN0/GND
-    * Measures falling-edge events on GPIO21
-    * Reads and prints raw, signed, and approximate voltage values
-    * Cleans up the temporary I2C bus and GPIO ISR
+        * Scans for address `0x48`
+        * Configures conversion-ready threshold registers
+        * Starts single-shot conversions on AIN0/GND
+        * Measures falling-edge events on GPIO21
+        * Reads and prints raw, signed, and approximate voltage values
+        * Cleans up the temporary I2C bus and GPIO ISR
+    * `ads1115 test2 [count]`
+        * Same test for the second ADS1115 at `0x49` (ADDR -> VDD)
+        * Measures falling-edge events on GPIO7
 
 Do the following for each I2C device
 * Test ADS1115:

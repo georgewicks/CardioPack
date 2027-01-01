@@ -38,6 +38,13 @@
 /* LSB in volts for the PGA selected above: 4.096 / 32768 = 125 uV. */
 #define DEBUG_CLI_ADS1115_TEST_LSB_V  (4.096 / 32768.0)
 
+/* The two ADS1115s on the ECG front end. Chip A is 0x48 (ADDR -> GND) with
+ * ALERT/RDY on GPIO21; chip B is 0x49 (ADDR -> VDD) with ALERT/RDY on GPIO7. */
+#define DEBUG_CLI_ADS1115_ADDRESS_A    0x48
+#define DEBUG_CLI_ADS1115_ADDRESS_B    0x49
+#define DEBUG_CLI_ADS1115_ALERT_GPIO_A GPIO_NUM_21
+#define DEBUG_CLI_ADS1115_ALERT_GPIO_B GPIO_NUM_7
+
 static const char *TAG = "DebugCLI";
 static bool s_uart_ready;
 static volatile uint32_t s_ads1115_isr_count;
@@ -55,6 +62,7 @@ static esp_err_t ads1115_read_register(i2c_master_dev_handle_t dev,
                                        uint8_t reg,
                                        uint16_t *value);
 static int command_ads1115_test(int argc, char **argv);
+static int command_ads1115_test_b(int argc, char **argv);
 
 static void IRAM_ATTR ads1115_alert_isr(void *arg)
 {
@@ -450,11 +458,14 @@ static void trace_trigger_pulse(void)
 static int command_ads1115_dispatch(int argc, char **argv)
 {
     if (argc < 2) {
-        printf("Usage: ads1115 test [count] | ads1115 trace [count]\n");
+        printf("Usage: ads1115 test [count] | ads1115 test2 [count] | ads1115 trace [count]\n");
         return 1;
     }
     if (strcmp(argv[1], "test") == 0) {
         return command_ads1115_test(argc, argv);
+    }
+    if (strcmp(argv[1], "test2") == 0) {
+        return command_ads1115_test_b(argc, argv);
     }
     if (strcmp(argv[1], "trace") == 0) {
         unsigned count = 10;
@@ -587,15 +598,13 @@ static esp_err_t ads1115_read_register(i2c_master_dev_handle_t dev,
     return err;
 }
 
-static int command_ads1115_test(int argc, char **argv)
+static int ads1115_test_chip(int argc, char **argv,
+                             uint8_t address, int alert_gpio,
+                             const char *label, const char *usage)
 {
     unsigned count = 10;
     if (argc > 3) {
-        printf("Usage: ads1115 test [count]\n");
-        return 1;
-    }
-    if (argc == 1 || (argc >= 2 && strcmp(argv[1], "test") != 0)) {
-        printf("Usage: ads1115 test [count]\n");
+        printf("Usage: %s\n", usage);
         return 1;
     }
     if (argc == 3) {
@@ -617,7 +626,7 @@ static int command_ads1115_test(int argc, char **argv)
 
     i2c_device_config_t dev_config = {
         .dev_addr_length = I2C_ADDR_BIT_LEN_7,
-        .device_address = 0x48,
+        .device_address = address,
         .scl_speed_hz = DEBUG_CLI_I2C_SPEED_HZ,
         .scl_wait_us = 100,
     };
@@ -629,10 +638,10 @@ static int command_ads1115_test(int argc, char **argv)
         return 1;
     }
 
-    err = i2c_master_probe(bus, 0x48, 100);
+    err = i2c_master_probe(bus, address, 100);
     if (err != ESP_OK) {
-        printf("FAIL: ADS1115 0x48 did not acknowledge: %s\n",
-               esp_err_to_name(err));
+        printf("FAIL: ADS1115 %s did not acknowledge: %s\n",
+               label, esp_err_to_name(err));
         i2c_master_bus_rm_device(dev);
         release_temporary_i2c_bus(bus);
         return 1;
@@ -686,19 +695,19 @@ static int command_ads1115_test(int argc, char **argv)
         printf("WARN: register readback failed: %s (LO=0x%04X HI=0x%04X CONFIG=0x%04X)\n",
                esp_err_to_name(err), lo_thresh, hi_thresh, config);
     }
-    printf("ADS1115 0x48 register check: LO=0x%04X HI=0x%04X CONFIG=0x%04X\n",
-           lo_thresh, hi_thresh, config);
+    printf("ADS1115 %s register check: LO=0x%04X HI=0x%04X CONFIG=0x%04X\n",
+           label, lo_thresh, hi_thresh, config);
 
     gpio_config_t alert_config = {
         .intr_type = GPIO_INTR_NEGEDGE,
         .mode = GPIO_MODE_INPUT,
-        .pin_bit_mask = (1ULL << GPIO_NUM_21),
+        .pin_bit_mask = (1ULL << alert_gpio),
         .pull_down_en = GPIO_PULLDOWN_DISABLE,
         .pull_up_en = GPIO_PULLUP_ENABLE,
     };
     err = gpio_config(&alert_config);
     if (err != ESP_OK) {
-        printf("FAIL: GPIO21 configuration: %s\n", esp_err_to_name(err));
+        printf("FAIL: GPIO%d configuration: %s\n", alert_gpio, esp_err_to_name(err));
         i2c_master_bus_rm_device(dev);
         release_temporary_i2c_bus(bus);
         return 1;
@@ -730,10 +739,10 @@ static int command_ads1115_test(int argc, char **argv)
             s_gpio_isr_service_installed = true;
         }
     }
-    err = gpio_isr_handler_add(GPIO_NUM_21, ads1115_alert_isr, ready);
+    err = gpio_isr_handler_add(alert_gpio, ads1115_alert_isr, ready);
     if (err != ESP_OK) {
-        printf("FAIL: could not attach GPIO21 ISR: %s\n",
-               esp_err_to_name(err));
+        printf("FAIL: could not attach GPIO%d ISR: %s\n",
+               alert_gpio, esp_err_to_name(err));
         vSemaphoreDelete(ready);
         i2c_master_bus_rm_device(dev);
         release_temporary_i2c_bus(bus);
@@ -745,7 +754,7 @@ static int command_ads1115_test(int argc, char **argv)
     unsigned read_count = 0;
     unsigned start_retry_count = 0;
 
-    printf("Running %u ADS1115 single-shot conversions...\n", count);
+    printf("Running %u ADS1115 (%s) single-shot conversions...\n", count, label);
     for (unsigned i = 0; i < count; i++) {
         bool start_retried = false;
         err = ads1115_write_register(dev, 1, DEBUG_CLI_ADS1115_TEST_CONFIG);
@@ -794,25 +803,49 @@ static int command_ads1115_test(int argc, char **argv)
         }
     }
 
-    printf("ADS1115 test result: interrupts=%u/%u reads=%u/%u retries=%u ISR_count=%lu\n",
-           interrupt_count, count, read_count, count, start_retry_count,
+    printf("ADS1115 %s test result: interrupts=%u/%u reads=%u/%u retries=%u ISR_count=%lu\n",
+           label, interrupt_count, count, read_count, count, start_retry_count,
            (unsigned long)s_ads1115_isr_count);
 
-    gpio_isr_handler_remove(GPIO_NUM_21);
+    gpio_isr_handler_remove(alert_gpio);
     vSemaphoreDelete(ready);
     i2c_master_bus_rm_device(dev);
     release_temporary_i2c_bus(bus);
 
     if (interrupt_count == count && read_count == count) {
-        printf("PASS: ALERT/RDY and conversion reads are working.\n");
+        printf("PASS: ADS1115 %s ALERT/RDY and conversion reads are working.\n", label);
         return 0;
     }
     if (read_count == count) {
-        printf("PARTIAL: conversions read correctly, but ALERT/RDY interrupts failed.\n");
+        printf("PARTIAL: ADS1115 %s conversions read correctly, but ALERT/RDY interrupts failed.\n", label);
         return 1;
     }
-    printf("FAIL: conversion reads and/or ALERT/RDY interrupt verification failed.\n");
+    printf("FAIL: ADS1115 %s conversion reads and/or ALERT/RDY interrupt verification failed.\n", label);
     return 1;
+}
+
+static int command_ads1115_test(int argc, char **argv)
+{
+    if (argc < 2 || strcmp(argv[1], "test") != 0) {
+        printf("Usage: ads1115 test [count]\n");
+        return 1;
+    }
+    return ads1115_test_chip(argc, argv,
+                             DEBUG_CLI_ADS1115_ADDRESS_A,
+                             DEBUG_CLI_ADS1115_ALERT_GPIO_A,
+                             "0x48", "ads1115 test [count]");
+}
+
+static int command_ads1115_test_b(int argc, char **argv)
+{
+    if (argc < 2 || strcmp(argv[1], "test2") != 0) {
+        printf("Usage: ads1115 test2 [count]\n");
+        return 1;
+    }
+    return ads1115_test_chip(argc, argv,
+                             DEBUG_CLI_ADS1115_ADDRESS_B,
+                             DEBUG_CLI_ADS1115_ALERT_GPIO_B,
+                             "0x49", "ads1115 test2 [count]");
 }
 
 static int command_reboot(int argc, char **argv)
@@ -889,7 +922,7 @@ esp_err_t debug_cli_enter(void)
 
     const esp_console_cmd_t ads1115_test_cmd = {
         .command = "ads1115",
-        .help = "ADS1115 commands: ads1115 test [count] | ads1115 trace [count]",
+        .help = "ADS1115 commands: ads1115 test [count] | ads1115 test2 [count] | ads1115 trace [count]",
         .func = &command_ads1115_dispatch,
     };
     ESP_ERROR_CHECK(esp_console_cmd_register(&ads1115_test_cmd));
@@ -903,7 +936,7 @@ esp_err_t debug_cli_enter(void)
 
     printf("\nESP32-ECGMonitor Hardware DebugCLI\n");
     printf("Commands: help, i2c scan, i2c probe <hex>, oled probe, "
-           "rtc test, eeprom test, ads1115 test/trace, reboot\n");
+           "rtc test, eeprom test, ads1115 test/test2/trace, reboot\n");
     fflush(stdout);
 
     ESP_LOGI(TAG, "Starting esp_console REPL");
